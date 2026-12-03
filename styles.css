@@ -4123,6 +4123,10 @@ html[data-gcx-debug-image-cards="true"] .hero-copy {
   object-fit: cover;
 }
 
+.article-hero-image[data-media-type="product-packaging"] {
+  object-fit: contain;
+}
+
 .article-hero-image[data-media-type="graphic"],
 .feature-hero[data-media-type="graphic"] .article-hero-image,
 .editorial-image[data-media-type="graphic"] img,
