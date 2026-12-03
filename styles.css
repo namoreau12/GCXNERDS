@@ -3785,7 +3785,7 @@ html[data-gcx-debug-image-cards="true"] .hero-copy {
 
 .news-lead > a,
 .news-card-image,
-.news-compact a:first-child,
+.news-compact > a:first-child,
 .story-card-image {
   position: relative;
   display: block;
@@ -3872,7 +3872,7 @@ html[data-gcx-debug-image-cards="true"] .hero-copy {
   border-radius: 6px;
 }
 
-.news-compact a:first-child {
+.news-compact > a:first-child {
   position: relative;
   display: block;
   overflow: hidden;
@@ -10743,6 +10743,7 @@ html[data-gcx-debug-image-cards="true"] :is(.story-card-image, .news-card-image,
     grid-template-columns: 104px minmax(0, 1fr);
   }
 
+  .news-compact > a:first-child,
   .news-compact img {
     width: 104px;
     height: 92px;

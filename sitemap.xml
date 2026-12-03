@@ -86,8 +86,18 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
+    <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-helldivers-2-helldrivers-essential-warbond</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-horizon-hunters-gathering-rework</loc>
     <lastmod>2026-08-22</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-kirby-world-beyond-titan-star-form-trailer</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
@@ -151,6 +161,11 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
+    <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-pokemon-tcg-pocket-legend-silver-ocean-lugia</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-pokemon-winds-waves-turn-based-battles-champions</loc>
     <lastmod>2026-08-24</lastmod>
     <changefreq>weekly</changefreq>
@@ -179,6 +194,11 @@
     <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-undead-labs-independent-state-of-decay-3-game-pass</loc>
     <lastmod>2026-10-03</lastmod>
     <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://gcxnerds.com/article.html?id=gcx-newsroom-xbox-game-pass-december-2026-lineup</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://gcxnerds.com/community-activity.html</loc>
@@ -272,7 +292,7 @@
   </url>
   <url>
     <loc>https://gcxnerds.com/news.html</loc>
-    <lastmod>2026-10-03</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>daily</changefreq>
   </url>
   <url>
