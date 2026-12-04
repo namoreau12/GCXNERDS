@@ -1,4 +1,5 @@
 const http = require("node:http");
+const { buildPortfolio } = require("./scripts/newsroom-portfolio");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -1984,6 +1985,7 @@ function buildNewsroomOperatingReport() {
   return {
     generatedAt: new Date().toISOString(),
     version: config.version || "newsroom-os-v1",
+    portfolio: buildPortfolio({ stories: readJsonIfExists(newsroomDataPath) || [], opportunities: configuredOpportunities, clusters: configuredClusters }),
     scoringWeights: config.scoringWeights || {},
     summary,
     topics: configuredTopics,

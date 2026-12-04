@@ -167,6 +167,32 @@ function renderGuardrails(items = []) {
   guardrailsPanel.innerHTML = items.map((item) => `<span>${escapeHtml(item)}</span>`).join("");
 }
 
+function renderPortfolio(portfolio = {}) {
+  const summary = document.querySelector("#newsroom-portfolio-summary");
+  const picks = document.querySelector("#newsroom-portfolio-picks");
+  const queue = document.querySelector("#newsroom-portfolio-queue");
+  if (!summary || !picks || !queue) return;
+  const totals = portfolio.summary || {};
+  summary.textContent = `${totals.candidates || 0} packages · ${totals.readyForEditorReview || 0} ready for editor review · ${totals.coverageOverlap || 0} overlap flags · ${totals.expired || 0} expired. Checks are advisory; publication remains human-controlled.`;
+  const cards = (rows) => rows.map((row) => `
+    <article class="newsroom-queue-card">
+      <div class="newsroom-card-top">
+        ${scoreBadge(row.priorityScore)}
+        <span class="newsroom-pill">${escapeHtml(labelize(row.recommendation))}</span>
+        <span class="newsroom-pill">${escapeHtml(row.category)}</span>
+      </div>
+      <h4>${escapeHtml(row.title)}</h4>
+      <p>${escapeHtml(row.readiness?.status === "ready_for_editor_review" ? "Metadata checks passed. Verify the claims, media rights, and article preview before publishing." : "Complete these checks before editorial approval:")}</p>
+      ${row.readiness?.blockers?.length ? `<ul>${row.readiness.blockers.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul>` : ""}
+      ${row.coverage?.length ? `<p>Existing coverage: ${row.coverage.map((item) => escapeHtml(item.title || item.id)).join("; ")}. Review whether to update an existing page.</p>` : ""}
+      ${row.sharedSources?.length ? `<p>${escapeHtml(row.sharedSources.length)} other packages share source URLs. Check whether they cover the same development.</p>` : ""}
+      <p>Stored score: ${escapeHtml(row.baseScore ?? "Unscored")} · Review age: ${escapeHtml(row.readiness?.freshness?.ageDays ?? "Unknown")} days · Related coverage: ${escapeHtml(row.relatedCoverageCount || 0)}</p>
+      ${row.url ? `<a href="article.html?id=${encodeURIComponent(row.id)}">Open article preview</a>` : ""}
+    </article>`).join("");
+  picks.innerHTML = cards(portfolio.topPicks || []) || '<p>No scored recommendations are available.</p>';
+  queue.innerHTML = cards(portfolio.queue || []) || '<p>No packages are available.</p>';
+}
+
 async function loadNewsroomOps() {
   if (!opsGenerated) return;
   try {
@@ -175,6 +201,7 @@ async function loadNewsroomOps() {
     if (!response.ok) throw new Error(result.error || "Newsroom operating report could not be loaded.");
     opsGenerated.textContent = `Generated ${formatDate(result.generatedAt)}`;
     renderOpsSummary(result.summary);
+    renderPortfolio(result.portfolio);
     renderStoryQueue(result.storyQueue);
     renderClusters(result.clusters);
     renderTasks(result.editorialTasks);
@@ -182,6 +209,8 @@ async function loadNewsroomOps() {
     renderGuardrails(result.guardrails);
   } catch (error) {
     opsGenerated.textContent = "Newsroom ops unavailable";
+    const portfolioSummary = document.querySelector("#newsroom-portfolio-summary");
+    if (portfolioSummary) portfolioSummary.textContent = "Readiness checks could not be loaded. Try refreshing the page.";
     if (opsSummary) opsSummary.innerHTML = `<div class="index-message">${escapeHtml(error.message)}</div>`;
   }
 }
