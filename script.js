@@ -229,20 +229,19 @@ function pulseTypeForStory(story = {}) {
 function pulseItemsFromStories(stories = []) {
   return dedupeContent(stories)
     .slice(0, 5)
-    .map((story, index) => ({
-      id: canonicalContentKey(story) || `story-${index}`,
-      type: pulseTypeForStory(story),
-      headline: story.title,
-      summary: storyPreviewText(story, index === 0 ? 160 : 120),
-      media: storyHeroImageUrl(story),
-      mediaAlt: storyHeroImageAlt(story, story.title),
-      source: story.sourceName || "GCX Newsroom",
-      game: story.topicCluster || story.canonicalTopic || story.category || "",
-      publishedAt: story.publishedAt || story.lastUpdated || story.lastReviewedAt,
-      link: story.articleUrl || story.externalUrl || "news.html",
-      status: story.claimStatus || story.confidence || "",
-      variant: index === 0 ? "lead" : index === 1 ? "wide" : "standard",
-    }));
+    .map((story) => {
+      const preview = storyPreviewText(story, 81);
+      const summary = preview.length > 80 ? `${preview.slice(0, 80).replace(/\s+\S*$/, "")}…` : preview;
+      return {
+        type: pulseTypeForStory(story),
+        headline: story.title,
+        summary,
+        media: storyHeroImageUrl(story),
+        source: story.sourceName || "GCX Newsroom",
+        publishedAt: story.publishedAt || story.lastUpdated || story.lastReviewedAt,
+        link: story.articleUrl || story.externalUrl || "news.html",
+      };
+    });
 }
 
 function renderPulse(stories = []) {
@@ -258,10 +257,10 @@ function renderPulse(stories = []) {
       const timeLabel = relativeTimeLabel(item.publishedAt);
       const absoluteTime = item.publishedAt ? new Date(item.publishedAt).toLocaleString() : "";
       return `
-        <article class="pulse-card pulse-card-${escapeHtml(item.variant)}${item.media ? "" : " pulse-card-no-media"}">
+        <article class="pulse-card${item.media ? "" : " pulse-card-no-media"}">
           ${
             item.media
-              ? `<a class="pulse-media" href="${escapeHtml(item.link)}"><img src="${escapeHtml(item.media)}" alt="${escapeHtml(item.mediaAlt)}" loading="${item.variant === "lead" ? "eager" : "lazy"}" decoding="async" width="640" height="360" /></a>`
+              ? `<div class="pulse-media" aria-hidden="true"><img src="${escapeHtml(item.media)}" alt="" loading="lazy" decoding="async" width="640" height="360" /></div>`
               : ""
           }
           <div class="pulse-copy">
@@ -271,10 +270,7 @@ function renderPulse(stories = []) {
             </div>
             <h3><a href="${escapeHtml(item.link)}">${escapeHtml(item.headline)}</a></h3>
             <p>${escapeHtml(item.summary)}</p>
-            <div class="pulse-source">
-              <span>${escapeHtml(item.source)}</span>
-              ${item.status ? `<span>${escapeHtml(item.status)}</span>` : ""}
-            </div>
+            <div class="pulse-source">${escapeHtml(item.source)}</div>
           </div>
         </article>
       `;
@@ -779,7 +775,25 @@ function renderHomeCommunityPulse(discovery = {}) {
   `;
 }
 
-function renderHomeStreamers(campaign = {}) {
+// Profile image URLs from each creator's official Twitch channel metadata.
+const twitchSpotlightAvatars = {
+  cohhcarnage: "148c3b8a-a78b-4139-a429-7d3d90ce8a27",
+  lirik: "38e925fc-0b07-4e1e-82e2-6639e01344f3",
+  shroud: "c754eebf-745b-4e0a-814a-10bcaecaabbc",
+  itmejp: "38e87bde-aab2-4bb2-ae1b-c814e300303e",
+  gamesdonequick: "b3fc1f16-0818-4121-8711-c31b9469bc21",
+  iitztimmy: "07580fe8-4509-4cbd-84b6-31732234e98c",
+};
+
+function homeStreamerAvatar(streamer) {
+  const configuredImage = streamer.imageUrl?.trim();
+  if (configuredImage && !/(?:^|\/)assets\/news\//i.test(configuredImage)) return configuredImage;
+
+  const twitchImageId = Object.hasOwn(twitchSpotlightAvatars, streamer.id) && twitchSpotlightAvatars[streamer.id];
+  return twitchImageId ? `https://static-cdn.jtvnw.net/jtv_user_pictures/${twitchImageId}-profile_image-300x300.png` : "";
+}
+
+function renderHomeStreamers() {
   if (!homeStreamerGrid) return;
   const voted = readStreamerVotes();
   const featured = homeStreamers.slice(0, 6);
@@ -795,25 +809,31 @@ function renderHomeStreamers(campaign = {}) {
       const campaignPath = `${new URL(campaignUrl).pathname.replace(/^\//, "")}${new URL(campaignUrl).search}`;
       const slot = streamer.slotLabel || streamer.spotlight || `Creator Spotlight ${index + 1}`;
       const hasVoted = voted.has(streamer.id);
+      const avatar = homeStreamerAvatar(streamer);
+      const initials = fallbackInitials(streamer.name || "", "avatar").slice(0, 2);
       return `
         <article class="home-streamer-card">
-          <img src="${escapeHtml(streamer.imageUrl)}" alt="${escapeHtml(streamer.name)} streamer spotlight" loading="lazy" />
-          <div>
-            <p class="meta">${escapeHtml(slot)}</p>
-            <h3>${escapeHtml(streamer.name)}</h3>
-            <p>${escapeHtml(streamer.pitch || streamer.specialty || "")}</p>
-            <div class="home-streamer-stats">
-              <span>${Number(streamer.weeklyVotes || 0).toLocaleString()} weekly votes</span>
-              <span>${escapeHtml(streamer.tier || "Creator")}</span>
+          <div class="home-streamer-profile">
+            <div class="home-streamer-avatar" aria-hidden="true">
+              ${avatar ? `<img src="${escapeHtml(avatar)}" alt="" width="56" height="56" loading="lazy" decoding="async" />` : escapeHtml(initials)}
             </div>
-            <div class="streamer-actions">
-              <button class="button" type="button" data-home-streamer-vote="${escapeHtml(streamer.id)}" ${hasVoted ? "disabled" : ""}>
-                ${hasVoted ? "Vote counted" : "Vote"}
-              </button>
-              <button class="button secondary" type="button" data-home-streamer-copy="${escapeHtml(streamer.id)}" data-campaign-url="${escapeHtml(campaignUrl)}">Copy invite</button>
-              <a class="button secondary" href="${escapeHtml(streamerShareToFeedUrl(streamer))}" data-home-streamer-share="${escapeHtml(streamer.id)}">Share to feed</a>
-              <a class="button secondary" href="${escapeHtml(campaignPath)}">Campaign</a>
+            <div>
+              <p class="meta">${escapeHtml(slot)}</p>
+              <h3>${escapeHtml(streamer.name)}</h3>
             </div>
+          </div>
+          <p>${escapeHtml(streamer.pitch || streamer.specialty || "")}</p>
+          <div class="home-streamer-stats">
+            <span>${Number(streamer.weeklyVotes || 0).toLocaleString()} weekly votes</span>
+            <span>${escapeHtml(streamer.tier || "Creator")}</span>
+          </div>
+          <div class="streamer-actions">
+            <button class="button" type="button" data-home-streamer-vote="${escapeHtml(streamer.id)}" ${hasVoted ? "disabled" : ""}>
+              ${hasVoted ? "Vote counted" : "Vote"}
+            </button>
+            <button class="button secondary" type="button" data-home-streamer-copy="${escapeHtml(streamer.id)}" data-campaign-url="${escapeHtml(campaignUrl)}">Copy invite</button>
+            <a class="button secondary" href="${escapeHtml(streamerShareToFeedUrl(streamer))}" data-home-streamer-share="${escapeHtml(streamer.id)}">Share to feed</a>
+            <a class="button secondary" href="${escapeHtml(campaignPath)}">Campaign</a>
           </div>
         </article>
       `;
@@ -830,7 +850,7 @@ async function loadHomeStreamers() {
     homeStreamers = (result.creatorSpotlight || result.data || [])
       .sort((a, b) => Number(a.spotlightOrder || 99) - Number(b.spotlightOrder || 99) || Number(b.weeklyVotes || b.votes || 0) - Number(a.weeklyVotes || a.votes || 0))
       .slice(0, 6);
-    renderHomeStreamers(result.campaign || {});
+    renderHomeStreamers();
     renderHomeClips(result.streamingSpotlight || []);
   } catch (error) {
     homeStreamerGrid.innerHTML = `<div class="index-message">Streamer voting could not be loaded.</div>`;

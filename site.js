@@ -515,7 +515,7 @@ function getFallbackKind(image) {
   }
 
   if (image.closest(".console-art, .console-detail-media")) return "console";
-  if (image.closest(".feed-avatar, .member-directory-avatar, .profile-avatar")) return "avatar";
+  if (image.closest(".feed-avatar, .member-directory-avatar, .profile-avatar, .home-streamer-avatar")) return "avatar";
 
   return "editorial";
 }
